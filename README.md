@@ -1,0 +1,17 @@
+# Ghost in the MP3
+
+Hear what MP3 compression throws away. The app encodes your audio to MP3 in
+the browser, then plays the difference between the original and the result.
+Nothing is uploaded.
+
+Based on *The Ghost in the MP3* by Ryan Maguire: https://theghostinthemp3.com
+
+## Running it
+
+```sh
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # static site in out/
+```
+
+Pushing to `main` publishes it to GitHub Pages (`.github/workflows/pages.yml`).

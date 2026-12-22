@@ -1,0 +1,117 @@
+.main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 56px 24px 96px;
+}
+
+.hero { margin-bottom: 28px; }
+
+.kicker {
+  margin: 0 0 14px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.title {
+  margin: 0 0 18px;
+  font-size: clamp(34px, 7vw, 62px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(100deg, #fff 10%, var(--accent) 55%, var(--accent-2) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.thin { font-weight: 200; opacity: 0.75; }
+
+.lede {
+  margin: 0 0 16px;
+  max-width: 74ch;
+  color: #b9b5cd;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.lede b { color: var(--fg); font-weight: 600; }
+
+.links {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.dot { color: var(--line); }
+.local { color: var(--muted); }
+
+.quote {
+  margin: 0 0 26px;
+  padding: 18px 22px;
+  border-left: 2px solid var(--accent);
+  background: rgba(199, 125, 255, 0.05);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: #c9c5db;
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 82ch;
+}
+
+.quote cite {
+  display: block;
+  margin-top: 10px;
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.notes {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.notes h2 {
+  margin: 0 0 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+}
+
+.cols h3 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.cols ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.cols li { margin-bottom: 8px; }
+
+.credit {
+  margin: 28px 0 0;
+  color: #6f6b8a;
+  font-size: 11.5px;
+  line-height: 1.7;
+  max-width: 80ch;
+}
