@@ -2,18 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import type { SpecData } from "../lib/dsp";
-import styles from "./Spectrogram.module.css";
 
-// A magma-ish ramp: black -> deep violet -> magenta -> amber -> white.
+// Quiet is white, loud is black.
 const STOPS: [number, number, number, number][] = [
-  [0.0, 6, 4, 14],
-  [0.15, 33, 14, 62],
-  [0.3, 84, 22, 96],
-  [0.45, 140, 30, 96],
-  [0.6, 196, 52, 76],
-  [0.75, 238, 104, 55],
-  [0.88, 250, 172, 74],
-  [1.0, 252, 245, 205],
+  [0.0, 255, 255, 255],
+  [0.6, 200, 200, 200],
+  [0.82, 120, 120, 120],
+  [1.0, 0, 0, 0],
 ];
 
 function ramp(v: number, out: Uint8ClampedArray, o: number) {
@@ -78,33 +73,37 @@ export default function Spectrogram({
     ctx.drawImage(off, 0, 0, cssW, cssH);
 
     // Frequency gridlines.
-    ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.font = "10px Helvetica, Arial, sans-serif";
     ctx.textBaseline = "middle";
     const logMin = Math.log(spec.fMin);
     const logMax = Math.log(spec.fMax);
     for (const f of [100, 1000, 10000]) {
       if (f <= spec.fMin || f >= spec.fMax) continue;
       const y = cssH - ((Math.log(f) - logMin) / (logMax - logMin)) * cssH;
-      ctx.strokeStyle = "rgba(255,255,255,0.13)";
+      ctx.strokeStyle = "rgba(0,0,0,0.2)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, y + 0.5);
       ctx.lineTo(cssW, y + 0.5);
       ctx.stroke();
-      ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.fillText(`${hzLabel(f)}`, 4, y - 7);
+      // White plate behind the label, so it reads over loud parts too.
+      const text = hzLabel(f);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, y - 15, ctx.measureText(text).width + 8, 15);
+      ctx.fillStyle = "#000";
+      ctx.fillText(text, 4, y - 7);
     }
   }, [spec]);
 
   return (
-    <figure className={styles.wrap}>
-      <figcaption className={styles.caption}>
-        <span className={styles.label}>{label}</span>
-        {hint ? <span className={styles.hint}>{hint}</span> : null}
+    <figure className="spectrum">
+      <figcaption>
+        <span>{label}</span>
+        {hint ? <span className="muted">{hint}</span> : null}
       </figcaption>
-      <div className={styles.canvasBox}>
-        <canvas ref={canvasRef} className={styles.canvas} />
-        {!spec ? <div className={styles.empty}>{empty ?? "—"}</div> : null}
+      <div className="box">
+        <canvas ref={canvasRef} />
+        {!spec ? <div className="empty">{empty ?? "—"}</div> : null}
       </div>
     </figure>
   );

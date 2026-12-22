@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Spectrogram from "./Spectrogram";
-import styles from "./GhostLab.module.css";
 import type { GhostParams, SpecData } from "../lib/dsp";
 import { encodeWav } from "../lib/dsp";
 import type { GhostStats, WorkerRequest, WorkerRequestInit, WorkerResponse } from "../lib/messages";
@@ -264,27 +263,24 @@ export default function GhostLab() {
   const needsEncode = !cacheRef.current || cacheRef.current.key !== cacheKey;
 
   return (
-    <div className={styles.lab}>
+    <div>
       {/* ---------------- 1. source ---------------- */}
-      <section className={styles.panel}>
-        <header className={styles.panelHead}>
-          <span className={styles.num}>01</span>
-          <h2>Uncompressed source</h2>
-        </header>
+      <section className="panel">
+        <h2>Audio</h2>
 
-        <div className={styles.chips}>
+        <div className="chips gap">
           {TEST_SIGNALS.map((t) => (
             <button
               key={t.id}
               type="button"
-              className={source?.key === `test:${t.id}` ? `${styles.chip} ${styles.chipOn}` : styles.chip}
+              className={source?.key === `test:${t.id}` ? "chip on" : "chip"}
               onClick={() => loadTest(t.id)}
               disabled={busy}
             >
               {t.label}
             </button>
           ))}
-          <label className={`${styles.chip} ${styles.upload}`}>
+          <label className={"chip upload"}>
             Upload audio…
             <input
               type="file"
@@ -295,76 +291,70 @@ export default function GhostLab() {
           </label>
         </div>
 
-        {source ? <p className={styles.blurb}>{source.blurb}</p> : null}
+        {source ? <p className="muted">{source.blurb}</p> : null}
 
-        <div className={styles.row}>
-          <label className={styles.field}>
-            <span>Analyse</span>
-            <select value={lengthSec} onChange={(e) => { setLengthSec(+e.target.value); setResult(null); cacheRef.current = null; }} disabled={busy}>
+        <div className="row">
+          <label className="lbl" htmlFor="length">Length</label>
+          <div className="ctl">
+            <select id="length" value={lengthSec} onChange={(e) => { setLengthSec(+e.target.value); setResult(null); cacheRef.current = null; }} disabled={busy}>
               {LENGTHS.map((l) => (
-                <option key={l} value={l}>{l === 0 ? "whole file" : `first ${l} s`}</option>
+                <option key={l} value={l}>{l === 0 ? "Whole file" : `First ${l} s`}</option>
               ))}
             </select>
-          </label>
-          <div className={styles.readout}>
-            <span>{source ? `${source.channels.length === 2 ? "stereo" : "mono"} · 44.1 kHz · ${formatTime(duration)} · ${formatBytes(wavSize)} as WAV` : "—"}</span>
           </div>
         </div>
+        <p className="hint"><span>{source ? `${source.channels.length === 2 ? "Stereo" : "Mono"} · 44.1 kHz · ${formatTime(duration)} · ${formatBytes(wavSize)} as WAV` : "—"}</span></p>
       </section>
 
       {/* ---------------- 2. codec ---------------- */}
-      <section className={styles.panel}>
-        <header className={styles.panelHead}>
-          <span className={styles.num}>02</span>
-          <h2>Encode to MP3</h2>
-        </header>
-        <p className={styles.blurb}>
-          LAME runs in your browser. Low bitrates force a lower sample rate, exactly as the encoder does on
-          disk — part of what makes the paper&rsquo;s 8 kbps noise sound so unlike the original.
-        </p>
-
-        <div className={styles.bitrates}>
+      <section className="panel">
+        <h2>MP3 quality</h2>
+                <div className="chips">
           {BITRATES.map((b) => (
             <button
               key={b}
               type="button"
-              className={b === kbps ? `${styles.rate} ${styles.rateOn}` : styles.rate}
+              className={b === kbps ? "chip on" : "chip"}
               onClick={() => setKbps(b)}
               disabled={busy}
             >
               {b}
             </button>
           ))}
-          <span className={styles.unit}>kbps</span>
+          <span className="unit">kbps</span>
         </div>
 
-        <div className={styles.notes}>
+        <div className="muted after">
           <span>
             {result?.info
-              ? <>produced <b>{result.info.version} · {result.info.kbps} kbps · {(result.info.sampleRate / 1000).toString().replace(/0+$/, "").replace(/\.$/, "")} kHz</b></>
-              : <>the encoder picks the MPEG version and output sample rate itself</>}
+              ? <>Made <b>{result.info.version} · {result.info.kbps} kbps · {(result.info.sampleRate / 1000).toString().replace(/0+$/, "").replace(/\.$/, "")} kHz</b></>
+              : <>Lower bitrates throw more away</>}
           </span>
-          {kbps === 128 ? <span className={styles.tagline}>the paper&rsquo;s Tom&rsquo;s Diner setting</span> : null}
-          {kbps === 320 ? <span className={styles.tagline}>the setting used for <i>moDernisT</i></span> : null}
-          {kbps === 8 ? <span className={styles.tagline}>Figure 2 — noise at the floor</span> : null}
-          {kbps === 64 ? <span className={styles.tagline}>&ldquo;low quality&rdquo; in the original listening tests</span> : null}
-          {kbps === 96 ? <span className={styles.tagline}>&ldquo;high quality&rdquo; in the original listening tests</span> : null}
+          {kbps === 128 ? <span>. The paper&rsquo;s Tom&rsquo;s Diner setting.</span> : null}
+          {kbps === 320 ? <span>. Used for <i>moDernisT</i>.</span> : null}
+          {kbps === 8 ? <span>. Figure 2 in the paper.</span> : null}
+          {kbps === 64 ? <span>. &ldquo;Low quality&rdquo; in the paper&rsquo;s listening tests.</span> : null}
+          {kbps === 96 ? <span>. &ldquo;High quality&rdquo; in the paper&rsquo;s listening tests.</span> : null}
         </div>
       </section>
 
       {/* ---------------- 3. ghost hunting ---------------- */}
-      <section className={styles.panel}>
-        <header className={styles.panelHead}>
-          <span className={styles.num}>03</span>
-          <h2>Ghost hunting</h2>
-        </header>
-        <p className={styles.blurb}>
-          Both files are transformed, compared bin by bin, and the difference is either resynthesised directly
-          or used as a mask on the original. Everything below changes what the ghost sounds like.
+      <section className="panel">
+        <h2>Ghost</h2>
+        <p className="muted">
+          The original and the MP3 are compared, and the difference is turned back into sound.
         </p>
 
-        <div className={styles.grid}>
-          <label className={styles.field}>
+            <div className="chips gap">
+              <button type="button" className="chip" onClick={() => setParams({ ...DEFAULT_PARAMS })}>Paper default</button>
+              <button type="button" className="chip" onClick={() => setParams({ ...params, mode: "resynth", phase: "random", fftSize: 4096, overlap: 8, threshold: 0.05 })}>Whisper</button>
+              <button type="button" className="chip" onClick={() => setParams({ ...params, mode: "mask", phase: "original", fftSize: 1024, overlap: 4, threshold: 0.35 })}>Pointillist</button>
+              <button type="button" className="chip" onClick={() => setParams({ ...params, mode: "resynth", phase: "original", fftSize: 512, overlap: 8, diff: "absolute", threshold: 0.02 })}>Pre-echo</button>
+            </div>
+        <details>
+          <summary>Settings</summary>
+        <div className="fields">
+          <label className="field">
             <span>Recovery</span>
             <select value={params.mode} onChange={(e) => setParams({ ...params, mode: e.target.value as GhostParams["mode"] })}>
               <option value="resynth">Resynthesise the difference</option>
@@ -373,7 +363,7 @@ export default function GhostLab() {
             <em>{params.mode === "resynth" ? "Inverse transform of what was subtracted — thinner, more spectral." : "Original bins kept only where the codec changed them — fuller, more recognisable."}</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Phase</span>
             <select value={params.phase} onChange={(e) => setParams({ ...params, phase: e.target.value as GhostParams["phase"] })}>
               <option value="original">From the original</option>
@@ -383,7 +373,7 @@ export default function GhostLab() {
             <em>{params.phase === "random" ? "Throwing phase away smears everything into breath and whisper." : "Estimated phase keeps transients intact."}</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Difference</span>
             <select value={params.diff} onChange={(e) => setParams({ ...params, diff: e.target.value as GhostParams["diff"] })}>
               <option value="removed">Removed energy only</option>
@@ -392,7 +382,7 @@ export default function GhostLab() {
             <em>{params.diff === "removed" ? "Only bins the codec quietened — the deleted music." : "Also captures energy the codec added: pre-echo and quantisation noise."}</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Window</span>
             <select value={params.fftSize} onChange={(e) => setParams({ ...params, fftSize: +e.target.value })}>
               {FFT_SIZES.map((n) => <option key={n} value={n}>{n} samples · {(1000 * n / ANALYSIS_RATE).toFixed(0)} ms</option>)}
@@ -400,7 +390,7 @@ export default function GhostLab() {
             <em>Short windows favour transients, long windows favour pitch.</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Overlap</span>
             <select value={params.overlap} onChange={(e) => setParams({ ...params, overlap: +e.target.value })}>
               {OVERLAPS.map((n) => <option key={n} value={n}>{n}× · hop {params.fftSize / n}</option>)}
@@ -408,7 +398,7 @@ export default function GhostLab() {
             <em>More overlap, smoother resynthesis.</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Masking threshold · {(params.threshold * 100).toFixed(0)}%</span>
             <input
               type="range" min={0} max={0.9} step={0.01} value={params.threshold}
@@ -417,7 +407,7 @@ export default function GhostLab() {
             <em>A bin counts as lost only once this much of its energy is gone.</em>
           </label>
 
-          <label className={styles.field}>
+          <label className="field">
             <span>Noise floor · {params.floorDb} dB</span>
             <input
               type="range" min={-140} max={-40} step={1} value={params.floorDb}
@@ -425,71 +415,59 @@ export default function GhostLab() {
             />
             <em>Ignore bins this far below the loudest one.</em>
           </label>
-
-          <div className={styles.field}>
-            <span>Presets</span>
-            <div className={styles.presets}>
-              <button type="button" onClick={() => setParams({ ...DEFAULT_PARAMS })}>Paper default</button>
-              <button type="button" onClick={() => setParams({ ...params, mode: "resynth", phase: "random", fftSize: 4096, overlap: 8, threshold: 0.05 })}>Whisper</button>
-              <button type="button" onClick={() => setParams({ ...params, mode: "mask", phase: "original", fftSize: 1024, overlap: 4, threshold: 0.35 })}>Pointillist</button>
-              <button type="button" onClick={() => setParams({ ...params, mode: "resynth", phase: "original", fftSize: 512, overlap: 8, diff: "absolute", threshold: 0.02 })}>Pre-echo</button>
-            </div>
-          </div>
         </div>
+        </details>
 
-        <div className={styles.runRow}>
-          <button type="button" className={styles.run} onClick={() => void run()} disabled={busy || !source}>
+        <div className="after">
+          <button type="button" className="go" onClick={() => void run()} disabled={busy || !source}>
             {busy ? "Working…" : needsEncode ? "Hunt the ghost" : "Re-analyse"}
           </button>
-          <span className={styles.step}>{busy ? step : error ? <b className={styles.err}>{error}</b> : result ? "done" : "nothing recovered yet"}</span>
+          <span className="status">{busy ? step : error ? <b className="err">{error}</b> : result ? "Done" : ""}</span>
         </div>
-        {busy ? <div className={styles.bar}><i /></div> : null}
+        {busy ? <div className="bar moving"><i /></div> : null}
       </section>
 
       {/* ---------------- 4. results ---------------- */}
-      <section className={styles.panel}>
-        <header className={styles.panelHead}>
-          <span className={styles.num}>04</span>
-          <h2>What was lost</h2>
-        </header>
+      <section className="panel">
+        <h2>Result</h2>
 
-        <div className={styles.specs}>
+        <div className="gap">
           <Spectrogram
             spec={result?.specOriginal ?? null}
             label="Original — uncompressed"
             hint={result ? `RMS ${db(result.stats.rmsOriginal)}` : undefined}
-            empty="run the pipeline"
+            empty="Nothing yet"
           />
           <Spectrogram
             spec={result?.specMp3 ?? null}
             label={`MP3 — ${kbps} kbps, decoded`}
             hint={result ? `RMS ${db(result.stats.rmsMp3)} · ${formatBytes(result.mp3Size)} · ${(wavSize / result.mp3Size).toFixed(1)}× smaller` : undefined}
-            empty="run the pipeline"
+            empty="Nothing yet"
           />
           <Spectrogram
             spec={result?.specGhost ?? null}
             label="The ghost"
             hint={result ? `${result.stats.keptPercent.toFixed(1)}% of bins recovered` : undefined}
-            empty="run the pipeline"
+            empty="Nothing yet"
           />
         </div>
 
-        <div className={styles.transport}>
+        <div className="chips">
           {(["original", "mp3", "ghost"] as Track[]).map((t) => (
             <button
               key={t}
               type="button"
-              className={playing === t ? `${styles.play} ${styles.playOn}` : styles.play}
+              className={playing === t ? "btn play on" : "btn play"}
               onClick={() => play(t)}
               disabled={t !== "original" && !result}
             >
               {playing === t ? "■ stop" : "▶"} {t === "mp3" ? "MP3" : t}
             </button>
           ))}
-          <div className={styles.spacer} />
+          <div className="spacer" />
           <button
             type="button"
-            className={styles.dl}
+            className="btn"
             disabled={!result}
             onClick={() => result && download(new Uint8Array(result.mp3).slice(), "audio/mpeg", `${baseName}_${kbps}kbps.mp3`)}
           >
@@ -497,7 +475,7 @@ export default function GhostLab() {
           </button>
           <button
             type="button"
-            className={styles.dl}
+            className="btn"
             disabled={!result}
             onClick={() => result && download(encodeWav(result.ghost, ANALYSIS_RATE), "audio/wav", `${baseName}_ghost_${kbps}kbps.wav`)}
           >
@@ -506,14 +484,14 @@ export default function GhostLab() {
         </div>
 
         {result?.info && result.info.kbps !== kbps ? (
-          <p className={styles.emptyNote}>
+          <p className="after">
             The encoder clamped this to <b>{result.info.kbps} kbps</b> at {result.info.sampleRate / 1000} kHz —
             {kbps} kbps is not available for the MPEG version it chose.
           </p>
         ) : null}
 
         {result && result.stats.keptPercent < 0.001 ? (
-          <p className={styles.emptyNote}>
+          <p className="after">
             Nothing crossed the threshold — at {kbps} kbps this source lost almost no energy the analysis can
             see. Lower the masking threshold, drop the noise floor, pick a lower bitrate, or switch
             <b> Difference</b> to <b>Absolute</b> to hear what the codec <i>added</i> instead of what it removed.
@@ -521,7 +499,7 @@ export default function GhostLab() {
         ) : null}
 
         {result ? (
-          <dl className={styles.stats}>
+          <dl className="stats">
             <div><dt>Ghost level</dt><dd>{result.stats.ghostBelowDb.toFixed(1)} dB below source</dd></div>
             <div><dt>Playback gain</dt><dd>{result.stats.normalisationDb > 0 ? "+" : ""}{result.stats.normalisationDb.toFixed(1)} dB applied</dd></div>
             <div><dt>Bins recovered</dt><dd>{result.stats.keptPercent.toFixed(2)}%</dd></div>
@@ -530,8 +508,8 @@ export default function GhostLab() {
               <dd>
                 {result.stats.delaySamples} samples
                 {result.stats.delayFellBack
-                  ? <span className={styles.flag}> · assumed</span>
-                  : <span className={styles.dim}> · r={result.stats.delayConfidence.toFixed(2)}</span>}
+                  ? <span className="muted"> · assumed</span>
+                  : <span className="muted"> · r={result.stats.delayConfidence.toFixed(2)}</span>}
               </dd>
             </div>
             <div><dt>Level match</dt><dd>×{result.stats.gain.toFixed(4)}</dd></div>
@@ -546,7 +524,7 @@ export default function GhostLab() {
           </dl>
         ) : null}
 
-        <p className={styles.footnote}>
+        <p className="muted">
           Each spectrogram is normalised to its own peak, and the ghost is normalised for playback — it is
           genuinely {result ? `${Math.abs(result.stats.ghostBelowDb).toFixed(0)} dB` : "tens of dB"} quieter than
           the audio it came from. That is the point: these are sounds the codec decided you could not hear.

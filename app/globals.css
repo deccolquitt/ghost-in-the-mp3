@@ -1,41 +1,32 @@
-:root {
-  --bg: #08070c;
-  --panel: #0e0d15;
-  --panel-2: #131220;
-  --line: #26243a;
-  --line-soft: #1b1a28;
-  --fg: #e9e7f2;
-  --muted: #8d89a6;
-  --accent: #c77dff;
-  --accent-2: #6ee7d0;
-  --warn: #f0a35e;
-  --radius: 10px;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+/* Only what this app adds to y7.css. */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 20px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field em { font-style: normal; font-size: 13px; line-height: 1.4; color: var(--dim); }
+
+.upload { position: relative; overflow: hidden; }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.gap { margin-bottom: 18px; }
+.after { margin-top: 12px; }
+.chips + .muted { margin-top: 18px; }
+.spacer { flex: 1; }
+.play { text-transform: capitalize; }
+
+.moving > * { width: 34%; animation: slide 1.1s ease-in-out infinite; }
+@keyframes slide {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(320%); }
 }
 
-* { box-sizing: border-box; }
+.spectrum { margin: 0 0 18px; }
+.spectrum figcaption { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.spectrum .box { position: relative; width: 100%; height: 200px; border: 1px solid var(--line); }
+.spectrum canvas { width: 100%; height: 100%; }
+.spectrum .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 13px; }
 
-html, body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 20px; margin: 24px 0; }
+.stats dt { font-size: 13px; color: var(--dim); }
+.stats dd { margin: 0; font-variant-numeric: tabular-nums; }
 
-body {
-  margin: 0;
-  background:
-    radial-gradient(1100px 600px at 12% -10%, rgba(199, 125, 255, 0.10), transparent 60%),
-    radial-gradient(900px 500px at 92% 8%, rgba(110, 231, 208, 0.06), transparent 55%),
-    var(--bg);
-  color: var(--fg);
-  font-family: var(--mono);
-  font-size: 14px;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-
-a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(199, 125, 255, 0.35); }
-a:hover { border-bottom-color: var(--accent); }
-
-button, select, input { font: inherit; color: inherit; }
-
-::selection { background: rgba(199, 125, 255, 0.3); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+.cols ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--dim); }
+.cols li { margin-bottom: 8px; }
