@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import type { SpecData } from "../lib/dsp";
 
-// Quiet is white, loud is black.
+// Quiet is the page grey, loud is black.
 const STOPS: [number, number, number, number][] = [
-  [0.0, 255, 255, 255],
-  [0.6, 200, 200, 200],
-  [0.82, 120, 120, 120],
+  [0.0, 212, 212, 212],
+  [0.6, 165, 165, 165],
+  [0.82, 100, 100, 100],
   [1.0, 0, 0, 0],
 ];
 
@@ -86,9 +86,9 @@ export default function Spectrogram({
       ctx.moveTo(0, y + 0.5);
       ctx.lineTo(cssW, y + 0.5);
       ctx.stroke();
-      // White plate behind the label, so it reads over loud parts too.
+      // Plain plate behind the label, so it reads over loud parts too.
       const text = hzLabel(f);
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = "#d4d4d4";
       ctx.fillRect(0, y - 15, ctx.measureText(text).width + 8, 15);
       ctx.fillStyle = "#000";
       ctx.fillText(text, 4, y - 7);
