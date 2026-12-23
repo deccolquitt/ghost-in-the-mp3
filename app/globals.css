@@ -30,3 +30,8 @@
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
 .cols ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--dim); }
 .cols li { margin-bottom: 8px; }
+
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trio img { display: block; width: 100%; height: auto; margin-bottom: 8px; border: 1px solid var(--line); }
+.trio .btn { width: 100%; padding-left: 4px; padding-right: 4px; }
+.trio + audio + .example-note { display: block; margin-top: 12px; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PLAY_EVENT } from "./Example";
 import Spectrogram from "./Spectrogram";
 import type { GhostParams, SpecData } from "../lib/dsp";
 import { encodeWav } from "../lib/dsp";
@@ -234,6 +235,7 @@ export default function GhostLab() {
     node.buffer = buf;
     node.connect(ctx.destination);
     node.onended = () => { nodeRef.current = null; setPlaying(null); };
+    window.dispatchEvent(new CustomEvent(PLAY_EVENT, { detail: "lab" }));
     node.start();
     nodeRef.current = node;
     setPlaying(track);
@@ -241,6 +243,11 @@ export default function GhostLab() {
 
   useEffect(() => () => { nodeRef.current?.stop(); audioRef.current?.close(); }, []);
   useEffect(() => { stop(); }, [source, stop]);
+  useEffect(() => {
+    const onPlay = (e: Event) => { if ((e as CustomEvent).detail === "example") stop(); };
+    window.addEventListener(PLAY_EVENT, onPlay);
+    return () => window.removeEventListener(PLAY_EVENT, onPlay);
+  }, [stop]);
 
   /* ---------------- downloads ---------------- */
 

@@ -15,3 +15,10 @@ npm run build    # static site in out/
 ```
 
 Pushing to `main` publishes it to GitHub Pages (`.github/workflows/pages.yml`).
+
+## Example clip
+
+`public/example/` holds a five-second excerpt of "Tom's Diner" by Suzanne Vega,
+with the MP3 (128 kbps) and ghost this app made from it. It is there to
+demonstrate the effect, belongs to its owners, and is not covered by any licence
+in this repo.

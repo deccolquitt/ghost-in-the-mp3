@@ -1,3 +1,4 @@
+import Example from "../components/Example";
 import GhostLab from "../components/GhostLab";
 import Y7Logo from "../components/Y7Logo";
 
@@ -13,6 +14,7 @@ export default function Home() {
         <p className="lede">Hear what MP3 compression throws away.</p>
       </header>
 
+      <Example />
       <GhostLab />
 
       <section className="panel">
